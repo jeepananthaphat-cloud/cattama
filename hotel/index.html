@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cat Hotel · CatTama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #3b2a20; --ink2: #6b4a34; --paper: #fbf1dc; --orange: #f08a3c; --teal: #5aa596; --mute: #8a7462; --gold: #ffd84d; --b: 3px; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: #4a2f22; color: var(--ink); font-family: 'VT323', ui-monospace, monospace; font-size: 20px; }
+body { background: repeating-linear-gradient(90deg, #5a3a28 0 18px, #533523 18px 20px), #4a2f22; min-height: 100vh; padding: 10px 10px 30px; }
+#app { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.sign { text-align: center; padding: 10px 6px 8px; background: #2f6f9e; box-shadow: inset 0 0 0 var(--b) var(--ink), inset 0 -6px 0 var(--b) #24557a, 0 5px 0 #00000040; position: relative; }
+.sign h1 { margin: 0; font-family: 'Silkscreen'; font-weight: 700; font-size: 28px; letter-spacing: 2px; color: var(--gold); text-shadow: 3px 3px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink); }
+.sign .sub { font-size: 18px; color: #d8ecff; }
+.awning { height: 14px; background: repeating-linear-gradient(90deg, #e0464b 0 18px, #fff 18px 36px); box-shadow: inset 0 -3px 0 #00000030, 0 3px 0 var(--ink); margin: -2px 6px 0; }
+.tabs { display: flex; gap: 6px; }
+.tabs button { flex: 1; font: inherit; font-size: 21px; padding: 6px; border: 0; background: var(--paper); color: var(--ink2); box-shadow: inset 0 0 0 var(--b) var(--ink); cursor: pointer; }
+.tabs button.on { background: var(--orange); color: #fff; text-shadow: 1px 1px 0 #00000050; }
+.panel { background: var(--paper); box-shadow: inset 0 0 0 var(--b) var(--ink), 0 4px 0 #00000040; padding: 9px 11px; }
+.stage { background: var(--ink); padding: 4px; box-shadow: 0 4px 0 #00000040; position: relative; }
+canvas.view { display: block; width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; cursor: pointer; }
+.row { display: flex; gap: 8px; align-items: center; }
+.cats { display: flex; gap: 6px; margin-bottom: 6px; }
+.cats button { font: inherit; font-size: 19px; border: 0; padding: 3px 10px; background: #efe3c8; color: var(--ink2); box-shadow: inset 0 0 0 2px var(--ink2); cursor: pointer; }
+.cats button.on { background: var(--teal); color: #fff; box-shadow: inset 0 0 0 2px var(--ink); }
+.bar { display: flex; align-items: center; gap: 6px; font-size: 18px; margin: 2px 0; }
+.bar span { width: 50px; }
+.bar i { flex: 1; height: 12px; background: #e8dcc4; box-shadow: inset 0 0 0 2px var(--ink); position: relative; display: block; }
+.bar i b { position: absolute; left: 2px; top: 2px; bottom: 2px; background: var(--c); }
+.bar em { width: 40px; text-align: right; font-style: normal; color: var(--mute); }
+.coins { font-size: 22px; color: var(--ink); white-space: nowrap; }
+.coins img, .snack img { image-rendering: pixelated; vertical-align: -3px; }
+.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.btn { font: inherit; font-size: 21px; padding: 6px 8px; border: 0; background: var(--orange); color: #fff; cursor: pointer; box-shadow: inset 0 0 0 var(--b) var(--ink), inset 0 -4px 0 var(--b) #c0682a; text-shadow: 1px 1px 0 #00000040; }
+.btn.alt { background: var(--teal); box-shadow: inset 0 0 0 var(--b) var(--ink), inset 0 -4px 0 var(--b) #3f7d70; }
+.btn:disabled { background: #ddd0ba; color: #a08e76; box-shadow: inset 0 0 0 var(--b) #b8a68a; text-shadow: none; cursor: default; }
+.btn small { display: block; font-size: 15px; opacity: .9; line-height: 1; }
+h3 { font-family: 'Silkscreen'; font-weight: 700; font-size: 13px; letter-spacing: 1px; color: var(--ink2); margin: 2px 0 6px; }
+.snacks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.snack { font: inherit; border: 0; background: #fff; box-shadow: inset 0 0 0 2px var(--ink2); padding: 4px 2px 3px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 16px; color: var(--ink); line-height: 1; }
+.snack:disabled { opacity: .45; cursor: default; }
+.snack .p { color: var(--mute); font-size: 15px; }
+.log { font-size: 17px; line-height: 1.15; color: var(--ink2); max-height: 170px; overflow-y: auto; }
+.log div { padding: 2px 0; border-bottom: 1px dashed #d9c7a4; display: flex; gap: 8px; }
+.log div span { color: var(--mute); white-space: nowrap; }
+.note { font-size: 17px; color: var(--mute); line-height: 1.1; }
+.toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 6px 14px; font-size: 20px; z-index: 9; box-shadow: 0 4px 0 #00000050; pointer-events: none; transition: opacity .3s; }
+.hide { display: none !important; }
+.big { font-size: 22px; color: var(--ink); line-height: 1.15; }
+.playbar { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: #fffdf5; box-shadow: 0 0 0 3px var(--ink); padding: 2px 10px; font-size: 19px; pointer-events: none; }
+</style></head>
+<body>
+<div id="app">
+  <div><div class="sign"><h1>CAT HOTEL</h1><div class="sub">A cosy stay while your Mac sleeps</div></div><div class="awning"></div></div>
+  <div class="tabs"><button id="tRoom" class="on">🛏 My Room</button><button id="tLobby">🛎 Lobby</button></div>
+
+  <div id="vRoom">
+    <div class="stage"><canvas class="view" id="room" width="160" height="120"></canvas><div class="playbar hide" id="playbar"></div></div>
+    <div class="panel" id="roomPanel" style="margin-top:10px">
+      <div id="noKey" class="hide"><div class="big">Welcome to Cat Hotel! 🐾</div><div class="note" style="margin-top:6px">To visit your own cat, open CatTama on your Mac → <b>Care</b> → <b>Cat Hotel</b>, check in, then scan the QR code or open the room link. Bookmark it to visit from anywhere.<br><br>Meanwhile, peek into the <a href="#" id="toLobby">Lobby</a> to see who's staying.</div></div>
+      <div id="gone" class="hide"><div class="big" id="goneTxt"></div><div class="note" style="margin-top:6px">Check in again from CatTama on your Mac before you turn it off. Your room link stays the same.</div></div>
+      <div id="stay" class="hide">
+        <div class="row" style="justify-content:space-between"><div class="cats" id="catChips"></div><div class="coins" id="coins"></div></div>
+        <div id="bars"></div>
+        <div class="acts"><button class="btn" id="feedBtn">Feed<small>hotel kibble · free</small></button><button class="btn alt" id="playBtn">Play<small>feather wand</small></button></div>
+        <h3 style="margin-top:10px">SNACK BAR</h3>
+        <div class="snacks" id="snacks"></div>
+        <div class="note" style="margin-top:6px">Tap your cat to pet it. The hotel staff feed and clean your cat, but only you can make it really happy!</div>
+      </div>
+    </div>
+    <div class="panel hide" id="logPanel" style="margin-top:10px"><h3>STAFF NOTES</h3><div class="log" id="log"></div><div class="note" id="since" style="margin-top:6px"></div></div>
+  </div>
+
+  <div id="vLobby" class="hide">
+    <div class="stage"><canvas class="view" id="lobby" width="160" height="132"></canvas></div>
+    <div class="panel" style="margin-top:10px"><div class="big" id="lobbyTxt">Loading guests…</div><div class="note" style="margin-top:4px">Tap a cat to say hi and give it a pet. Every pet makes a guest a little happier.</div></div>
+  </div>
+</div>
+<div class="toast hide" id="toast"></div>
+
+<script>
+{
+const SB = 'https://exzsczussggzufxiktbj.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV4enNjenVzc2dnenVmeGlrdGJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2NzE1MTksImV4cCI6MjExMTI0NzUxOX0.jAaV1cBIfn6-NOdpHcXn8NLj11nmjyz-XdP_bAF8Mxo';
+const H = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rpc = (fn, body) => fetch(`${SB}/rest/v1/rpc/${fn}`, { method: 'POST', headers: H, body: JSON.stringify(body || {}) }).then(r => r.json());
+const ROOMKEY = (new URLSearchParams(location.hash.slice(1)).get('k') || '').trim();
+let toastT = 0;
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove('hide'); e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => { e.style.opacity = 0; setTimeout(() => e.classList.add('hide'), 300); }, 2200); }
+
+// ---------------- pixel helpers ----------------
+let X = null;
+const R = (x, y, w, h, c) => { X.fillStyle = c; X.fillRect(Math.round(x), Math.round(y), w, h); };
+function disc(cx, cy, rx, ry, c) { X.fillStyle = c; for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + .01)))); X.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2 + 1, 1); } }
+function grid(rows, pal, x0, y0, flip) { rows.forEach((r, j) => [...r].forEach((ch, i) => { if (pal[ch]) R(x0 + (flip ? r.length - 1 - i : i), y0 + j, 1, 1, pal[ch]); })); }
+const INK = '#3b2a20';
+const ICONS = {
+  coin: { rows: ['.kkkk.', 'kyywyk', 'kywyok', 'kyyyok', 'kyyook', '.kkkk.'], pal: { k: '#8a5a12', y: '#ffd84d', w: '#fff8d0', o: '#e8a92a' } },
+  tuna: { rows: ['.kkkkkk.', 'kbbbbbbk', 'kwwwwwwk', 'kbbbbbbk', 'kssssssk', '.kkkkkk.'], pal: { k: INK, b: '#4fa3e0', w: '#ffffff', s: '#a9a9b4' } },
+  soup: { rows: ['.w.w.w..', '..w.w...', 'kkkkkkkk', 'kooooook', '.kkkkkk.', '..kkkk..'], pal: { k: INK, o: '#f6b13a', w: '#ffffff' } },
+  treat: { rows: ['..kkk...k', '.kooook.k', 'kowoooookk', '.kooook.k', '..kkk...k'], pal: { k: INK, o: '#f08a3c', w: '#fff' } },
+  cake: { rows: ['...r...', '..kkk..', '.kwwwk.', 'kpppppk', 'kwwwwwk', 'kpppppk', '.kkkkk.'], pal: { k: INK, r: '#e0464b', w: '#fff3d6', p: '#ff8fb1' } },
+  catnip: { rows: ['..g.g..', '.gGgGg.', '..gGg..', 'kkkkkkk', 'kpppppk', 'kpGpGpk', '.kkkkk.'], pal: { k: INK, g: '#3f8a2f', G: '#74c258', p: '#c9a0ff' } },
+};
+function iconURL(name, s = 3) { const ic = ICONS[name], w = Math.max(...ic.rows.map(r => r.length)), c = document.createElement('canvas'); c.width = w * s; c.height = ic.rows.length * s; const x = c.getContext('2d'); ic.rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ic.pal[ch]) { x.fillStyle = ic.pal[ch]; x.fillRect(i * s, j * s, s, s); } })); return c.toDataURL(); }
+const SNACKS = [['tuna', 'Tuna', 15], ['soup', 'Soup', 25], ['treat', 'Treat', 8], ['cake', 'Cake', 30], ['catnip', 'Catnip', 20]];
+
+// ---------------- cat looks (the same sheets Cat Park uses) ----------------
+const FR = { stand: 0, walk: [1, 2, 3, 4], sit: 5, blink: 6, loaf: 7, run: [8, 9], jump: 10, swat: 11, crouch: 12, reach: 13 };
+const LOOKS = {};
+function cutSheet(url) {
+  return new Promise(ok => {
+    const im = new Image();
+    im.onload = () => {
+      const pad = im.height - 60; if (im.width !== 840 || pad < 0 || pad > 40) return ok(null);
+      const frames = []; for (let i = 0; i < 14; i++) { const c = document.createElement('canvas'); c.width = 60; c.height = im.height; c.getContext('2d').drawImage(im, -i * 60, 0); frames.push(c); }
+      ok({ frames, h: im.height });
+    };
+    im.onerror = () => ok(null); im.src = url;
+  });
+}
+const CHIBI = ['.kk......kk...', '.kfk....kfk...', '.kfPkkkkPfk...', 'kffffffffffk..', 'kfkkffffkkfk..', 'kfkwffffkwfk..', 'kffffppffffk..', '.kfwwwwwwfk...', '..kkffffkk..k.', '.kffwwwwffk.kfk', 'kfffwwwwfffkfk', 'kfffwwwwfffkk.', 'kfdfffffdfk...', '.kkkkkkkkkk...'];
+const COATS = [['#f2a65a', '#c9782f', '#fff3e0'], ['#8d8d96', '#5e5e66', '#e8e8ec'], ['#2e2a30', '#151215', '#f4f0e8'], ['#f5efe3', '#d8cbb3', '#ffb3b3'], ['#c9a0ff', '#9e7ae0', '#f4f0ff']];
+function chibiLook(i) {
+  const [f, d, w] = COATS[i % COATS.length], c = document.createElement('canvas'); c.width = 60; c.height = 60; const x = c.getContext('2d');
+  const pal = { k: INK, f, d, w, p: '#ff8fa3', P: '#ffc2d4' };
+  CHIBI.forEach((r, y) => [...r].forEach((ch, xx) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(16 + xx * 2, 31 + y * 2, 2, 2); } }));
+  const frames = Array(14).fill(c); return { frames, h: 60, chibi: true };
+}
+const lookLoading = {};
+async function loadLook(id, i) {
+  if (LOOKS[id] || lookLoading[id]) return; lookLoading[id] = 1;
+  LOOKS[id] = chibiLook(i);
+  try {
+    const j = await fetch(`${SB}/rest/v1/cat_looks?id=eq.${encodeURIComponent(id)}&select=sheet`, { headers: H }).then(r => r.json());
+    if (j && j[0] && j[0].sheet) { const l = await cutSheet(j[0].sheet); if (l) LOOKS[id] = l; }
+  } catch (e) { }
+}
+
+// ---------------- a cat walking about a room ----------------
+function makeCat(id, name, i, area) {
+  return { id, name, i, x: area.x0 + 20 + Math.random() * (area.x1 - area.x0 - 40), y: area.y0 + Math.random() * (area.y1 - area.y0), tx: 0, ty: 0, mode: 'sit', until: 0, face: 1, t: Math.random() * 9, hop: 0, area, hearts: [], z: 0, talk: 0 };
+}
+function think(c, now, room) {
+  if (now < c.until) return;
+  const A = c.area, r = Math.random();
+  if (room && c.happy != null && c.happy < 35 && r < .4) { c.mode = 'loaf'; c.until = now + 6 + Math.random() * 6; return; }
+  if (room && r < .18) { c.mode = 'nap'; c.tx = room.bed.x; c.ty = room.bed.y; c.walkTo = true; c.until = now + 14 + Math.random() * 10; return; }
+  if (r < .55) { c.mode = 'walk'; c.tx = A.x0 + 14 + Math.random() * (A.x1 - A.x0 - 28); c.ty = A.y0 + Math.random() * (A.y1 - A.y0); c.walkTo = true; c.until = now + 12; return; }
+  c.mode = Math.random() < .5 ? 'sit' : 'stand'; c.until = now + 2 + Math.random() * 4;
+}
+function stepCat(c, dt, now, room) {
+  c.t += dt;
+  if (c.walkTo) {
+    const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy), sp = c.mode === 'zoom' || c.mode === 'chase' ? 46 : 16;
+    if (d < 1.5) { c.walkTo = false; if (c.mode === 'walk') { c.mode = 'sit'; c.until = now + 2 + Math.random() * 3; } else if (c.mode === 'zoom') { c.walkTo = true; c.tx = c.area.x0 + 10 + Math.random() * (c.area.x1 - c.area.x0 - 20); c.ty = c.area.y0 + Math.random() * (c.area.y1 - c.area.y0); } }
+    else { c.x += dx / d * sp * dt; c.y += dy / d * sp * dt; if (Math.abs(dx) > .5) c.face = dx > 0 ? 1 : -1; }
+  }
+  if ((c.mode === 'zoom') && now > c.until) { c.mode = 'sit'; c.walkTo = false; c.until = now + 2; }
+  if (c.mode !== 'chase' && c.mode !== 'zoom' && !c.walkTo) think(c, now, room);
+  c.hop = Math.max(0, c.hop - dt * 3);
+  c.hearts = c.hearts.filter(h => (h.t += dt) < 1.2);
+}
+function catFrame(c) {
+  const L = LOOKS[c.id] || chibiLook(c.i);
+  let f = FR.sit;
+  if (c.walkTo) f = (c.mode === 'zoom' || c.mode === 'chase') ? FR.run[Math.floor(c.t * 10) % 2] : FR.walk[Math.floor(c.t * 8) % 4];
+  else if (c.hop > 0) f = FR.jump;
+  else if (c.mode === 'nap' || c.mode === 'loaf') f = FR.loaf;
+  else if (c.mode === 'eat') f = FR.crouch;
+  else if (c.mode === 'chase') f = c.swat ? FR.swat : FR.crouch;
+  else if (c.mode === 'stand') f = FR.stand;
+  else f = (Math.floor(c.t * 2) % 7 === 0) ? FR.blink : FR.sit;
+  return { img: L.frames[f], h: L.h };
+}
+function drawCat(c) {
+  const { img, h } = catFrame(c), hop = Math.round(Math.sin(c.hop * Math.PI) * 10);
+  disc(c.x, c.y, 10, 2, '#00000030');
+  X.save();
+  if (c.face < 0) { X.translate(Math.round(c.x), 0); X.scale(-1, 1); X.drawImage(img, -30, Math.round(c.y - h + 2 - hop)); }
+  else X.drawImage(img, Math.round(c.x - 30), Math.round(c.y - h + 2 - hop));
+  X.restore();
+  if (c.mode === 'nap' && !c.walkTo) { const k = Math.floor(c.t * 1.5) % 3; X.fillStyle = '#ffffff'; X.font = '8px Silkscreen'; X.fillText('z', c.x + 8 + k * 3, c.y - 24 - k * 4); }
+  for (const hh of c.hearts) { const a = 1 - hh.t / 1.2; X.globalAlpha = a; grid(['.k.k.', 'krkrk', 'krrrk', '.krk.', '..k..'], { k: INK, r: '#ff6f8a' }, Math.round(c.x + hh.dx), Math.round(c.y - 34 - hh.t * 18)); X.globalAlpha = 1; }
+}
+function petCat(c) { c.hop = 1; for (let k = 0; k < 3; k++) c.hearts.push({ t: -k * .15, dx: -8 + Math.random() * 12 }); }
+
+// ---------------- the room ----------------
+const ROOM = { bed: { x: 28, y: 104 }, bowl: { x: 108, y: 108 }, area: { x0: 14, x1: 146, y0: 88, y1: 116 } };
+let roomBG = null;
+function drawRoomBG() {
+  const c = document.createElement('canvas'); c.width = 160; c.height = 120; X = c.getContext('2d');
+  const hr = new Date().getHours(), night = hr < 6 || hr >= 19;
+  R(0, 0, 160, 72, '#f3d9b1'); for (let x = 0; x < 160; x += 8) R(x, 4, 2, 50, '#ecc99a');
+  for (let x = 4; x < 160; x += 16) for (let y = 12; y < 50; y += 12) R(x + ((y / 12) % 2) * 8, y, 1, 1, '#e0a970');
+  R(0, 0, 160, 4, '#9c6a3e'); R(0, 4, 160, 1, '#7a4f2b');
+  R(0, 52, 160, 18, '#c58a55'); for (let x = 0; x < 160; x += 20) { R(x + 2, 55, 16, 11, '#b07a48'); R(x + 3, 56, 14, 9, '#c58a55'); } R(0, 52, 160, 1, '#7a4f2b'); R(0, 69, 160, 2, '#7a4f2b');
+  R(0, 71, 160, 49, '#d9a066'); for (let y = 71; y < 120; y += 6) { R(0, y, 160, 1, '#b8804a'); for (let x = ((y / 6) % 2) * 14; x < 160; x += 28) R(x, y, 1, 6, '#b8804a'); }
+  // window
+  R(56, 10, 48, 36, INK); R(58, 12, 44, 32, night ? '#2a1c3c' : '#8fd0ff');
+  if (night) { for (let i = 0; i < 10; i++) R(60 + (i * 37) % 40, 14 + (i * 23) % 26, 1, 1, '#fff6c8'); disc(92, 20, 4, 4, '#ffe58a'); disc(94, 19, 3, 3, '#2a1c3c'); }
+  else { disc(70, 34, 8, 3, '#ffffff'); disc(76, 32, 6, 3, '#ffffff'); disc(94, 20, 4, 4, '#ffe58a'); R(58, 38, 44, 6, '#74c258'); }
+  R(79, 12, 2, 32, '#fff3d6'); R(58, 27, 44, 2, '#fff3d6'); R(54, 44, 52, 3, '#fff3d6'); R(54, 47, 52, 1, '#9c6a3e');
+  for (const s of [-1, 1]) { const cx = s < 0 ? 50 : 104; R(cx, 8, 6, 42, INK); R(cx + 1, 9, 4, 40, '#ff8fb1'); R(cx + 2, 9, 1, 40, '#ffc2d4'); }
+  R(48, 7, 64, 2, '#9c6a3e');
+  // painting of a fish
+  R(16, 16, 24, 18, '#b8892f'); R(18, 18, 20, 14, '#bfe3fb'); grid(['..kkk..k', '.kbbbk.k', 'kwbbbbkk', '.kbbbk.k', '..kkk..k'], { k: INK, b: '#f08a3c', w: '#fff' }, 23, 22);
+  // lamp
+  R(128, 18, 10, 8, INK); R(129, 19, 8, 6, '#ffe58a'); R(132, 26, 2, 6, INK); R(130, 32, 6, 2, '#9c6a3e');
+  // rug
+  disc(80, 100, 40, 11, '#a63f2c'); disc(80, 100, 37, 9, '#e0464b'); disc(80, 100, 30, 6, '#ffd84d'); disc(80, 100, 27, 5, '#e0464b');
+  // cat bed
+  disc(28, 104, 16, 7, INK); disc(28, 103, 15, 6, '#7d5c9a'); disc(28, 103, 11, 4, '#c9a0ff'); R(18, 101, 3, 1, '#e8d5ff');
+  // cat tree
+  R(140, 34, 4, 72, INK); R(141, 34, 2, 72, '#d8b07a'); for (let y = 36; y < 104; y += 3) R(141, y, 2, 1, '#b8894f');
+  for (const [y, c2] of [[32, '#7d5c9a'], [58, '#5aa596'], [84, '#7d5c9a']]) { R(130, y, 22, 6, INK); R(131, y + 1, 20, 4, c2); R(131, y + 1, 20, 1, '#ffffff50'); }
+  R(134, 104, 16, 6, INK); R(135, 105, 14, 4, '#7d5c9a'); R(136, 64, 2, 8, INK); disc(137, 73, 2, 2, '#ff7fae');
+  // toy basket
+  R(4, 78, 16, 10, INK); R(5, 79, 14, 8, '#c58a55'); for (let x = 5; x < 19; x += 3) R(x, 79, 1, 8, '#9c6a3e'); disc(9, 77, 3, 3, '#ff7fae'); disc(15, 77, 2, 2, '#7cc3ec');
+  roomBG = c;
+}
+function drawBowl(full) { disc(ROOM.bowl.x, ROOM.bowl.y, 8, 3, INK); disc(ROOM.bowl.x, ROOM.bowl.y - 1, 7, 2, '#4fa3e0'); if (full > 0) { disc(ROOM.bowl.x, ROOM.bowl.y - 2, 5, 1, '#c58a55'); R(ROOM.bowl.x - 3, ROOM.bowl.y - 3, 1, 1, '#9c6a3e'); R(ROOM.bowl.x + 2, ROOM.bowl.y - 3, 1, 1, '#9c6a3e'); } R(ROOM.bowl.x - 5, ROOM.bowl.y - 2, 10, 1, '#7cc3ec'); }
+
+// ---------------- the lobby ----------------
+const LOBBY = { area: { x0: 10, x1: 150, y0: 84, y1: 128 } };
+let lobbyBG = null;
+function drawLobbyBG() {
+  const c = document.createElement('canvas'); c.width = 160; c.height = 132; X = c.getContext('2d');
+  R(0, 0, 160, 70, '#5aa596'); for (let x = 0; x < 160; x += 10) R(x, 6, 4, 64, '#4f9488'); R(0, 0, 160, 6, '#3b2a20'); R(0, 6, 160, 2, '#c99a2e');
+  R(0, 64, 160, 6, '#7a4f2b');
+  for (let y = 70; y < 132; y += 8) for (let x = 0; x < 160; x += 8) R(x, y, 8, 8, ((x + y) / 8) % 2 ? '#efe3c8' : '#d9c7a4');
+  // chandelier
+  R(79, 0, 2, 8, INK); disc(80, 12, 12, 3, INK); disc(80, 11, 11, 2, '#ffd84d'); for (let i = -9; i <= 9; i += 6) { R(80 + i, 14, 2, 3, INK); R(80 + i, 13, 2, 2, '#fff6c8'); }
+  // elevator
+  R(124, 18, 30, 48, INK); R(126, 22, 26, 44, '#a9a9b4'); R(138, 22, 2, 44, INK); R(130, 10, 18, 6, INK); R(131, 11, 16, 4, '#2a1c3c'); R(136, 12, 2, 2, '#ff7a6e');
+  // key board + clock
+  R(54, 14, 52, 22, INK); R(55, 15, 50, 20, '#9c6a3e'); for (let i = 0; i < 8; i++) { R(59 + i * 6, 18, 1, 2, '#3b2a20'); R(58 + i * 6, 20, 3, 4, '#ffd84d'); R(59 + i * 6, 28, 1, 2, '#3b2a20'); R(58 + i * 6, 30, 3, 3, '#ffd84d'); }
+  disc(30, 26, 8, 8, INK); disc(30, 26, 7, 7, '#fff3d6'); R(30, 21, 1, 5, INK); R(30, 26, 4, 1, INK);
+  // front desk
+  R(44, 44, 72, 28, INK); R(45, 45, 70, 26, '#c58a55'); R(45, 45, 70, 4, '#e0a970'); for (let x = 50; x < 112; x += 12) R(x, 52, 8, 16, '#b07a48');
+  R(70, 55, 20, 7, INK); R(71, 56, 18, 5, '#ffd84d'); R(73, 58, 14, 1, '#b8892f');
+  disc(104, 42, 4, 2, INK); disc(104, 41, 3, 2, '#ffd84d'); R(103, 38, 2, 2, INK);
+  // plants and sofa
+  for (const px of [8, 112]) { R(px, 54, 12, 14, INK); R(px + 1, 55, 10, 12, '#c0682a'); disc(px + 6, 46, 9, 9, INK); disc(px + 6, 46, 8, 8, '#3f8a2f'); disc(px + 4, 43, 4, 4, '#74c258'); }
+  R(4, 98, 30, 16, INK); R(5, 99, 28, 6, '#e0464b'); R(5, 105, 28, 8, '#c8503a'); R(5, 99, 28, 1, '#ff7a6e');
+  // red carpet runner to the desk
+  R(66, 72, 28, 60, '#a63f2c'); R(68, 72, 24, 60, '#e0464b'); R(70, 72, 1, 60, '#ffd84d'); R(89, 72, 1, 60, '#ffd84d');
+  lobbyBG = c;
+}
+
+// ---------------- state ----------------
+let room = null, sel = 0, cats = [], guests = [], lastFetch = 0, busy = false, bowlFull = 0, playUntil = 0, feather = null, plays = 0;
+const fmtAgo = t => { const s = Math.max(0, Date.now() / 1000 - t); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
+function showRoom(j) {
+  if (!j || j.error === 'no room') { $('noKey').classList.remove('hide'); $('stay').classList.add('hide'); $('gone').classList.add('hide'); $('logPanel').classList.add('hide'); room = null; cats = []; return; }
+  room = j; plays = j.plays || 0;
+  const names = (j.cats || []).map(c => c.name).join(' & ');
+  if (j.status !== 'in') { $('gone').classList.remove('hide'); $('stay').classList.add('hide'); $('noKey').classList.add('hide'); $('goneTxt').textContent = `${names || 'Your cat'} went home 🏠`; cats = []; }
+  else {
+    $('stay').classList.remove('hide'); $('gone').classList.add('hide'); $('noKey').classList.add('hide');
+    j.cats.forEach((c, i) => { let k = cats.find(q => q.id === c.id); if (!k) { k = makeCat(c.id, c.name, i, ROOM.area); cats.push(k); loadLook(c.id, i); } k.happy = c.happy; k.name = c.name; });
+    cats = cats.filter(k => j.cats.some(c => c.id === k.id));
+    if (sel >= j.cats.length) sel = 0;
+    $('catChips').innerHTML = j.cats.length > 1 ? j.cats.map((c, i) => `<button class="${i === sel ? 'on' : ''}" data-sel="${i}">${esc(c.name)}</button>`).join('') : `<div class="big">${esc(j.cats[0].name)}</div>`;
+    $('coins').innerHTML = `<img src="${iconURL('coin', 3)}" width="18" height="18"> ${j.coins}`;
+    const c = j.cats[sel], bar = (l, v, col) => `<div class="bar"><span>${l}</span><i><b style="--c:${col};width:calc(${Math.max(0, Math.min(100, v))}% - 4px)"></b></i><em>${Math.round(v)}%</em></div>`;
+    $('bars').innerHTML = bar('Full', c.hunger, '#f08a3c') + bar('Happy', c.happy, '#ff6f8a') + bar('Clean', c.clean, '#4fa3e0');
+    const soon = (j.now - j.meal) < 1200;
+    $('feedBtn').disabled = busy || soon; $('feedBtn').innerHTML = soon ? `Fed!<small>next bowl in ${Math.ceil((1200 - (j.now - j.meal)) / 60)} min</small>` : 'Feed<small>hotel kibble · free</small>';
+    $('playBtn').disabled = busy || plays >= 30 || Date.now() < playUntil; $('playBtn').innerHTML = plays >= 30 ? 'Play<small>tired for today</small>' : 'Play<small>feather wand</small>';
+    $('snacks').innerHTML = SNACKS.map(([k, n, p]) => `<button class="snack" data-snack="${k}" ${busy || j.coins < p ? 'disabled' : ''}><img src="${iconURL(k, 3)}" height="21">${n}<span class="p">${p}¢</span></button>`).join('');
+  }
+  $('logPanel').classList.remove('hide');
+  $('log').innerHTML = (j.log || []).slice().reverse().map(e => `<div><span>${fmtAgo(e.t)}</span>${esc(e.m)}</div>`).join('');
+  $('since').textContent = j.status === 'in' ? `Checked in ${fmtAgo(j.since)}` : '';
+}
+async function fetchRoom() { if (!ROOMKEY) return showRoom(null); try { showRoom(await rpc('hotel_room', { p_key: ROOMKEY })); } catch (e) { toast('Can’t reach the hotel — check your internet'); } lastFetch = Date.now(); }
+async function act(a) {
+  if (!room || busy) return null; busy = true; showRoom(room);
+  let j = null;
+  try { j = await rpc('hotel_act', { p_key: ROOMKEY, p_cat: sel, p_act: a }); } catch (e) { toast('Can’t reach the hotel'); }
+  busy = false;
+  if (j && j.error) toast({ soon: 'Already fed — try again soon', coins: 'Not enough coins', tired: 'Your cat is tired of playing today', out: 'Your cat went home' }[j.error] || 'Oops, try again');
+  if (j && j.cats) showRoom(j); else showRoom(room);
+  return j && j.ok ? j : null;
+}
+
+// ---------------- interactions ----------------
+const roomCv = $('room'), lobbyCv = $('lobby');
+function cvPos(cv, e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * cv.width, y: (e.clientY - r.top) / r.height * cv.height }; }
+function catAt(list, p) { let best = null, bd = 1e9; for (const c of list) { const dx = p.x - c.x, dy = p.y - (c.y - 12); const d = dx * dx + dy * dy; if (Math.abs(dx) < 14 && dy > -18 && dy < 16 && d < bd) { bd = d; best = c; } } return best; }
+let lastPet = 0;
+roomCv.addEventListener('pointerdown', e => {
+  const p = cvPos(roomCv, e);
+  if (Date.now() < playUntil) { feather = p; return; }
+  const c = catAt(cats, p); if (!c) return;
+  petCat(c); sel = Math.max(0, cats.indexOf(c));
+  if (Date.now() - lastPet > 2500) { lastPet = Date.now(); act('pet'); } else showRoom(room);
+});
+roomCv.addEventListener('pointermove', e => { if (Date.now() < playUntil) feather = cvPos(roomCv, e); });
+$('feedBtn').onclick = async () => {
+  const j = await act('feed'); if (!j) return;
+  bowlFull = 1; const c = cats[sel]; if (c) { c.mode = 'eat'; c.walkTo = true; c.tx = ROOM.bowl.x - 14; c.ty = ROOM.bowl.y; c.until = performance.now() / 1000 + 8; c.eatAfter = true; }
+  toast('Yum! A bowl of hotel kibble');
+};
+$('playBtn').onclick = () => {
+  if (!room || plays >= 30) return;
+  playUntil = Date.now() + 12000; feather = { x: 80, y: 80 }; $('playbar').classList.remove('hide');
+  for (const c of cats) { c.mode = 'chase'; c.walkTo = true; }
+  showRoom(room);
+  setTimeout(async () => { playUntil = 0; $('playbar').classList.add('hide'); for (const c of cats) { c.mode = 'sit'; c.walkTo = false; c.until = 0; } const j = await act('play'); if (j) toast('What fun! Happy +10%'); }, 12000);
+};
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-sel]'); if (s) { sel = +s.dataset.sel; showRoom(room); return; }
+  const k = e.target.closest('[data-snack]'); if (k) { snack(k.dataset.snack); }
+});
+async function snack(k) {
+  const j = await act(k); if (!j) return;
+  const c = cats[sel]; if (!c) return;
+  petCat(c); c.treat = { k, t: 0 };
+  if (k === 'catnip') { c.mode = 'zoom'; c.walkTo = true; c.tx = c.x; c.ty = c.y; c.until = performance.now() / 1000 + 6; }
+  if (k === 'tuna' || k === 'soup') bowlFull = 1;
+  toast({ tuna: 'A whole can of tuna!', soup: 'Warm fish soup!', treat: 'Crunch crunch!', cake: 'Party cake! 🎉', catnip: 'ZOOMIES!' }[k]);
+}
+lobbyCv.addEventListener('pointerdown', e => {
+  const c = catAt(guests, cvPos(lobbyCv, e)); if (!c) return;
+  petCat(c); c.talk = 2.5; rpc('hotel_pet_guest', { p_cat_id: c.id }).catch(() => { });
+});
+
+// ---------------- lobby data ----------------
+async function fetchLobby() {
+  try {
+    const list = await rpc('hotel_lobby');
+    if (!Array.isArray(list)) return;
+    list.forEach((g, i) => { if (!guests.find(q => q.id === g.id)) { const c = makeCat(g.id, g.name, i, LOBBY.area); guests.push(c); loadLook(g.id, i); } });
+    guests = guests.filter(c => list.some(g => g.id === c.id)).slice(0, 24);
+    $('lobbyTxt').textContent = list.length ? `${list.length} cat${list.length > 1 ? 's are' : ' is'} staying at the hotel right now` : 'The lobby is quiet right now…';
+  } catch (e) { $('lobbyTxt').textContent = 'Can’t reach the hotel right now'; }
+}
+
+// ---------------- tabs ----------------
+let tab = 'room';
+function setTab(t) { tab = t; $('tRoom').classList.toggle('on', t === 'room'); $('tLobby').classList.toggle('on', t === 'lobby'); $('vRoom').classList.toggle('hide', t !== 'room'); $('vLobby').classList.toggle('hide', t !== 'lobby'); if (t === 'lobby') fetchLobby(); }
+$('tRoom').onclick = () => setTab('room'); $('tLobby').onclick = () => setTab('lobby');
+$('toLobby').onclick = e => { e.preventDefault(); setTab('lobby'); };
+
+// ---------------- the loop ----------------
+let last = performance.now();
+function frame(nowMs) {
+  const dt = Math.min(.05, (nowMs - last) / 1000), now = nowMs / 1000; last = nowMs;
+  if (tab === 'room') {
+    X = roomCv.getContext('2d'); X.imageSmoothingEnabled = false;
+    if (!roomBG) drawRoomBG();
+    X.drawImage(roomBG, 0, 0);
+    drawBowl(bowlFull);
+    const playing = Date.now() < playUntil;
+    for (const c of cats) {
+      if (playing && feather) {
+        c.mode = 'chase'; const fx = feather.x, fy = Math.max(ROOM.area.y0, Math.min(ROOM.area.y1, feather.y + 18));
+        c.tx = fx + (cats.indexOf(c) ? 10 : -10); c.ty = fy; c.walkTo = Math.hypot(c.tx - c.x, c.ty - c.y) > 4;
+        if (!c.walkTo && Math.random() < .03) { c.hop = 1; c.swat = 1; setTimeout(() => c.swat = 0, 300); }
+      }
+      if (c.mode === 'eat' && !c.walkTo && c.eatAfter) { c.eatAfter = false; c.face = 1; setTimeout(() => { bowlFull = 0; }, 6000); }
+      if (c.mode === 'nap' && c.walkTo === false && Math.hypot(c.x - ROOM.bed.x, c.y - ROOM.bed.y) > 3 && now > c.until) c.mode = 'sit';
+      stepCat(c, dt, now, ROOM);
+    }
+    cats.slice().sort((a, b) => a.y - b.y).forEach(c => {
+      drawCat(c);
+      if (c.treat) { c.treat.t += dt; if (c.treat.t > 1.5) c.treat = null; else { const ic = ICONS[c.treat.k]; grid(ic.rows, ic.pal, Math.round(c.x - 4), Math.round(c.y - 44 - c.treat.t * 6)); } }
+      if (c.mode === 'zoom') for (let k = 0; k < 2; k++) R(c.x - c.face * (8 + k * 6), c.y - 4 - k * 2, 2, 1, '#c9a0ff');
+    });
+    if (playing && feather) {         // the feather wand
+      X.strokeStyle = INK; X.lineWidth = 1; X.beginPath(); X.moveTo(feather.x + 20, feather.y - 40); X.quadraticCurveTo(feather.x + 14, feather.y - 10, feather.x, feather.y); X.stroke();
+      const w = Math.sin(now * 12) * 2; grid(['..kk..', '.kppk.', 'kpPppk', 'kppPpk', '.kppk.', '..kk..'], { k: INK, p: '#ff7fae', P: '#ffc2d4' }, Math.round(feather.x - 3 + w), Math.round(feather.y - 3));
+      $('playbar').textContent = `Wiggle the feather! ${Math.ceil((playUntil - Date.now()) / 1000)}s`;
+    }
+    if (!room || room.status !== 'in') { X.fillStyle = '#3b2a2080'; X.fillRect(0, 0, 160, 120); X.fillStyle = '#fff'; X.font = '8px Silkscreen'; X.textAlign = 'center'; X.fillText(ROOMKEY ? (room ? 'ROOM EMPTY' : '…') : 'NO ROOM KEY', 80, 62); X.textAlign = 'left'; }
+    if (ROOMKEY && Date.now() - lastFetch > 60000) fetchRoom();
+  } else {
+    X = lobbyCv.getContext('2d'); X.imageSmoothingEnabled = false;
+    if (!lobbyBG) drawLobbyBG();
+    X.drawImage(lobbyBG, 0, 0);
+    for (const c of guests) { stepCat(c, dt, now, null); c.talk = Math.max(0, c.talk - dt); }
+    guests.slice().sort((a, b) => a.y - b.y).forEach(c => {
+      drawCat(c);
+      if (c.talk > 0) { X.font = '8px Silkscreen'; const w = Math.ceil(X.measureText(c.name).width) + 6; const bx = Math.round(c.x - w / 2), by = Math.round(c.y - 46); R(bx - 1, by - 1, w + 2, 11, INK); R(bx, by, w, 9, '#fff'); R(Math.round(c.x) - 1, by + 10, 3, 2, INK); X.fillStyle = INK; X.fillText(c.name, bx + 3, by + 7); }
+    });
+    if (Date.now() - lastFetch > 60000) { lastFetch = Date.now(); fetchLobby(); }
+  }
+  requestAnimationFrame(frame);
+}
+fetchRoom();
+requestAnimationFrame(frame);
+document.fonts && document.fonts.ready.then(() => { roomBG = null; lobbyBG = null; });
+}
+</script>
+</body></html>
